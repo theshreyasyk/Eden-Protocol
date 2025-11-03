@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Eden Protocol — Scene 1</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      color: white;
+      font-family: 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+    video#bg-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
+    img#bg-image {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+      display: none;
+    }
+    .textbox {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.85);
+      border: 1px solid #4cc9f0;
+      border-radius: 16px;
+      padding: 24px;
+      min-width: 40%;
+      max-width: 900px;
+      font-size: 1.4em;
+      line-height: 1.6;
+      z-index: 100;
+      display: none;
+    }
+    .speaker-tag {
+      color: #00b4ff;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body onclick="handleClick(event)">
+  <video id="bg-video" autoplay muted playsinline></video>
+  <img id="bg-image" src="gamedes.jpg" alt="Game Description" />
+
+  <div class="textbox" id="textbox">
+    <span class="speaker-tag" id="speaker"></span>
+    <span id="dialogue"></span>
+  </div>
+
+  <script>
+    const slides = [
+      { type: 'image', src: 'gamedes.jpg' },
+      { type: 'video', src: 'intro.mp4' },
+      { type: 'dialogue', bg: 'tvreporter.mp4', speaker: 'TV Reporter', text: 'We interrupt this broadcast with a global emergency alert. Less than an hour ago, an automated defense satellite — programmed during the AI Cold Shield initiative — misinterpreted a joint international military drill as a threat…' },
+      { type: 'dialogue', bg: 'tvreporter.mp4', speaker: 'TV Reporter', text: 'In under 4 minutes, it launched a nuclear strike. Retaliation protocols from three different nations activated. Over 400 million lives lost globally within the first day.' },
+      { type: 'dialogue', bg: 'tvreporter.mp4', speaker: 'TV Reporter', text: 'Experts say Earth’s atmosphere may not recover within the next hundred years. The search for habitable exoplanets is no longer theoretical — it’s our only hope.' },
+      { type: 'video', src: 'earthclimate.mp4' },
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Father', text: '(softly, muting the TV) It happened… just like we feared.' },
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Mother', text: 'They said the AI was safe. That there were checks… failsafes…' },
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Nova', text: 'Wait. Isn’t the Eden Protocol still active? The one about deep-space settlement?' },
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Father', text: '(nodding) That’s what I’ve been working on all these years. The Eden Protocol was never declassified. Only a few of us knew. We’ve been identifying viable exoplanets — training crews for long-term colonization. But…' },
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Autumn', text: 'But what dad?' },
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Father', text: '...the senior team is either dead or too old to survive a full dilation-return mission.' },
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Father', text: 'We started training you guys early. Identical physiology, shared upbringing, exceptional adaptability. Only one would go.' },
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Nova', text: 'Why are we just hearing this now?'},
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Mother', text: 'because....We raised you to be brave, but we never imagined… it would come to this...' },
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Autumn', text: 'I’m ready. We can’t just wait while everything burns.'},
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Father', text: 'It’s not that simple. This isn’t just a mission — it’s a sacrifice.'},
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Nova', text: 'We’re not children anymore. Let us fight for our future.'},
+      { type: 'dialogue', bg: 'home.jpg', speaker: 'Father', text: '...Get your things. We’re heading to the launch site now.' },
+      
+      { type: 'video', src: 'scenecar.mp4' }
+      
+    ];
+
+    let current = 0;
+    let typeInterval;
+    const bgVideo = document.getElementById('bg-video');
+    const bgImage = document.getElementById('bg-image');
+    const textbox = document.getElementById('textbox');
+    const speakerEl = document.getElementById('speaker');
+    const dialogueEl = document.getElementById('dialogue');
+
+    function stopVideo() {
+      bgVideo.pause();
+      bgVideo.currentTime = 0;
+      bgVideo.removeAttribute('src');
+      bgVideo.load();
+    }
+    function typeWriter(text, i = 0) {
+  clearInterval(typeInterval); // prevent overlap
+  dialogueEl.textContent = "";
+  typeInterval = setInterval(() => {
+    if (i < text.length) {
+      dialogueEl.textContent += text.charAt(i);
+      i++;
+    } else {
+      clearInterval(typeInterval);
+    }
+  }, 30);
+}
+
+    function showSlide(index) {
+      stopVideo();
+      const slide = slides[index];
+      textbox.style.display = 'none';
+
+      if (slide.type === 'image') {
+        bgVideo.style.display = 'none';
+        bgImage.src = slide.src;
+        bgImage.style.display = 'block';
+      }
+
+      if (slide.type === 'video') {
+        bgImage.style.display = 'none';
+        bgVideo.style.display = 'block';
+        bgVideo.src = slide.src;
+        bgVideo.muted = false;
+        bgVideo.loop = false;
+        bgVideo.play();
+        bgVideo.onended = () => {
+          next();
+        };
+      }
+
+      if (slide.type === 'dialogue') {
+        textbox.style.display = 'block';
+        speakerEl.textContent = `[${slide.speaker}] `;
+        typeWriter(slide.text);
+
+        if (slide.bg.endsWith('.mp4')) {
+          bgImage.style.display = 'none';
+          bgVideo.style.display = 'block';
+          bgVideo.src = slide.bg;
+          bgVideo.muted = true;
+          bgVideo.loop = true;
+          bgVideo.play();
+        } else {
+          bgVideo.style.display = 'none';
+          bgImage.src = slide.bg;
+          bgImage.style.display = 'block';
+        }
+      }
+    }
+
+    function next() {
+      if (current < slides.length - 1) {
+        current++;
+        showSlide(current);
+      }
+    }
+
+    function prev() {
+      if (current > 0) {
+        current--;
+        showSlide(current);
+      }
+    }
+
+    function handleClick(event) {
+      const x = event.clientX;
+      const width = window.innerWidth;
+      if (x < width / 2) {
+        prev();
+      } else {
+        next();
+      }
+    }
+
+    window.onload = () => showSlide(current);
+  </script>
+</body>
+</html>

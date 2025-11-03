@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Eden Protocol — Scene 1</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      color: white;
+      font-family: 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+    video#bg-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
+    img#bg-image {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+      display: none;
+    }
+    .textbox {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.85);
+      border: 1px solid #4cc9f0;
+      border-radius: 16px;
+      padding: 24px;
+      min-width: 40%;
+      max-width: 900px;
+      font-size: 1.4em;
+      line-height: 1.6;
+      z-index: 100;
+      display: none;
+    }
+    .speaker-tag {
+      color: #00b4ff;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body onclick="handleClick(event)">
+  <video id="bg-video" autoplay muted playsinline></video>
+  <img id="bg-image" src="gamedes.jpg" alt="Game Description" />
+
+  <div class="textbox" id="textbox">
+    <span class="speaker-tag" id="speaker"></span>
+    <span id="dialogue"></span>
+  </div>
+
+  <script>
+    const slides = [
+      { type: 'image', src: 'gamedes.jpg' },
+      { type: 'video', src: 'carride.mp4' },
+      { type: 'dialogue', bg: 'inthecar.jpg', speaker: 'Mother', text: 'I still can’t believe this is happening...' },
+      { type: 'dialogue', bg: 'inthecar.jpg', speaker: 'Father', text: 'The moment we activated Eden... I knew this day would come.' },
+      { type: 'dialogue', bg: 'inthecar.jpg', speaker: 'Nova', text: 'How did it get this bad?' },
+      { type: 'dialogue', bg: 'inthecar.jpg', speaker: 'Father', text: 'It wasn’t just the war.' },
+      { type: 'dialogue', bg: 'biocollapse.jpg', speaker: 'Father', text: 'The Earth’s biosphere collapsed from years of neglect.' },
+      { type: 'dialogue', bg: 'oca.jpg', speaker: 'Father', text: 'Oceans acidified,' },
+      { type: 'dialogue', bg: 'sp.jpg', speaker: 'Father', text: 'species vanished,' },
+      { type: 'dialogue', bg: 'inthecar.jpg', speaker: 'Father', text: 'magnetic field weakened...' },
+      { type: 'dialogue', bg: 'inthecar.jpg', speaker: 'Father', text: 'It was a chain reaction. The nukes just finished the job.' },
+      { type: 'dialogue', bg: 'inthecar.jpg', speaker: 'Autumn', text: 'So this mission… it’s not just exploration. It’s survival.' },
+      { type: 'dialogue', bg: 'inthecar.jpg', speaker: 'Father', text: 'Yes. And your bodies will age slower — but decades will pass here. The cost of hope… is time.' },
+      { type: 'dialogue', bg: 'inthecar.jpg', speaker: 'Mother', text: 'But why is that? what do u mean they would age slower??' },
+     
+      { type: 'video', src: 'pos1.mp4' }
+
+    ];
+
+    let current = 0;
+    let typeInterval;
+    const bgVideo = document.getElementById('bg-video');
+    const bgImage = document.getElementById('bg-image');
+    const textbox = document.getElementById('textbox');
+    const speakerEl = document.getElementById('speaker');
+    const dialogueEl = document.getElementById('dialogue');
+
+    function stopVideo() {
+      bgVideo.pause();
+      bgVideo.currentTime = 0;
+      bgVideo.removeAttribute('src');
+      bgVideo.load();
+    }
+    function typeWriter(text, i = 0) {
+  clearInterval(typeInterval); // prevent overlap
+  dialogueEl.textContent = "";
+  typeInterval = setInterval(() => {
+    if (i < text.length) {
+      dialogueEl.textContent += text.charAt(i);
+      i++;
+    } else {
+      clearInterval(typeInterval);
+    }
+  }, 30);
+}
+
+    function showSlide(index) {
+      stopVideo();
+      const slide = slides[index];
+      textbox.style.display = 'none';
+
+      if (slide.type === 'image') {
+        bgVideo.style.display = 'none';
+        bgImage.src = slide.src;
+        bgImage.style.display = 'block';
+      }
+
+      if (slide.type === 'video') {
+        bgImage.style.display = 'none';
+        bgVideo.style.display = 'block';
+        bgVideo.src = slide.src;
+        bgVideo.muted = false;
+        bgVideo.loop = false;
+        bgVideo.play();
+        bgVideo.onended = () => {
+          next();
+        };
+      }
+
+      if (slide.type === 'dialogue') {
+        textbox.style.display = 'block';
+        speakerEl.textContent = `[${slide.speaker}] `;
+        typeWriter(slide.text);
+
+        if (slide.bg.endsWith('.mp4')) {
+          bgImage.style.display = 'none';
+          bgVideo.style.display = 'block';
+          bgVideo.src = slide.bg;
+          bgVideo.muted = true;
+          bgVideo.loop = true;
+          bgVideo.play();
+        } else {
+          bgVideo.style.display = 'none';
+          bgImage.src = slide.bg;
+          bgImage.style.display = 'block';
+        }
+      }
+    }
+
+    function next() {
+      if (current < slides.length - 1) {
+        current++;
+        showSlide(current);
+      }
+    }
+
+    function prev() {
+      if (current > 0) {
+        current--;
+        showSlide(current);
+      }
+    }
+
+    function handleClick(event) {
+      const x = event.clientX;
+      const width = window.innerWidth;
+      if (x < width / 2) {
+        prev();
+      } else {
+        next();
+      }
+    }
+
+    window.onload = () => showSlide(current);
+  </script>
+</body>
+</html>
